@@ -1,0 +1,54 @@
+plugins {
+    id 'java'
+    id 'io.papermc.paperweight.userdev' version '2.0.0-beta.17'
+}
+
+group = 'fr.aimcvent'
+version = '1.0-SNAPSHOT'
+
+java {
+    toolchain {
+        languageVersion = JavaLanguageVersion.of(21)
+    }
+}
+
+repositories {
+    mavenCentral()
+    maven { url 'https://jitpack.io' }
+    maven { url = 'https://repo.papermc.io/repository/maven-public/' }
+}
+
+dependencies {
+    implementation 'com.google.code.gson:gson:2.10.1';
+    implementation 'com.github.aimcvent:kernel-api:1.1.0'
+    implementation 'com.github.aimcvent:player-api:1.1.0'
+    paperweight.paperDevBundle("1.21.8-R0.1-SNAPSHOT")
+}
+
+def targetJavaVersion = 21
+java {
+    def javaVersion = JavaVersion.toVersion(targetJavaVersion)
+    sourceCompatibility = javaVersion
+    targetCompatibility = javaVersion
+    if (JavaVersion.current() < javaVersion) {
+        toolchain.languageVersion = JavaLanguageVersion.of(targetJavaVersion)
+    }
+}
+
+tasks.withType(JavaCompile).configureEach {
+    if (targetJavaVersion >= 21 || JavaVersion.current().isJava10Compatible()) {
+        options.release = targetJavaVersion
+    }
+}
+
+jar {
+    configurations.implementation.setCanBeResolved(true)
+    configurations.implementation.resolutionStrategy {
+        duplicatesStrategy(DuplicatesStrategy.EXCLUDE)
+    }
+    exclude('META-INF/LICENSE', 'META-INF/NOTICE')
+    doFirst {
+        from { (configurations.implementation.findAll { !it.path.endsWith(".pom") })
+                .collect { it.isDirectory() ? it : zipTree(it) } }
+    }
+}
