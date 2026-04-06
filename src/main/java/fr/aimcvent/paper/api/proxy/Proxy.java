@@ -15,6 +15,8 @@ public interface Proxy {
 
     void send(Message message);
 
+    void forward(String server, Message message);
+
     void send(Player player, String server);
 
     void sendToLobby(Player player);
