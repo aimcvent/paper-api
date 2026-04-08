@@ -30,5 +30,7 @@ public interface Sidebars {
 
     Sidebar create(Player player, String title);
 
+    Sidebar create(Player player, String title, boolean enabled);
+
     void destroy(Player player);
 }
