@@ -7,6 +7,8 @@ import java.util.List;
 public interface Proxy {
     boolean isEnable();
 
+    int playerCount();
+
     MessageBuilder builder();
 
     List<PluginMessageListener> of(String channel, String type);
